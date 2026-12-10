@@ -59,16 +59,16 @@ cargo run -- --file message.txt
   encoded IP addresses. Readers can decode them when they are ready to check
   their answers.
 - To prevent spoilers, encode a reveal instead of posting it in plain text.
-  For example, `"The gardener is the culprit"` becomes an IP code:
+  For example, `"The man with a limp is the culprit"` becomes an IP code:
 
 ```sh
-cargo run -- --space "The gardener is the culprit"
+cargo run -- --space "The man with a limp is the culprit"
 ```
 
 For example, the IPv6 output is:
 
 ```text
-5468:6520:6761:7264:656e:6572:2069:7320 7468:6520:6375:6c70:7269:7400::
+5468:6520:6d61:6e20:7769:7468:2061:206c 696d:7020:6973:2074:6865:2063:756c:7072 6974::
 ```
 
 ## Encoding details and limitations
