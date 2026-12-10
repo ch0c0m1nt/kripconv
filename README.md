@@ -37,8 +37,10 @@ cargo run -- --ipv4 --space "테스트"
 Decode a whitespace-separated list of addresses with `-d` or `--decode`:
 
 ```sh
-cargo run -- --decode --ipv4 "0.197.215.0 1.189.186.0 2.198.174.0"
+cargo run -- --decode --ipv4 "190.200.179.231 199.207.188.188 191.228.0.0"
 ```
+
+These addresses decode to `안녕하세요`.
 
 Addresses can also be read from a file, one or more per line:
 
@@ -102,9 +104,9 @@ b38d:9230:155f:4d30:5a30:8b30:ba4e:6972 4c30:af72:ba4e:6030:230::
 - Encoded bytes are packed in order into address octets. EUC-KR two-byte
   sequences and UTF-16 code units are not split across address boundaries;
   UTF-16 surrogate pairs may span adjacent addresses.
-- Addresses must be decoded in the same order in which they were encoded.
-  The decoder concatenates every octet and does not infer or restore a
-  sequence number.
+- Addresses contain no ordering metadata. Supply them in the same order in
+  which they were encoded; the decoder concatenates their octets in input
+  order.
 - Addresses have fixed widths. Unused octets are zero-filled, and the decoder
   removes trailing zero octets as padding.
 
