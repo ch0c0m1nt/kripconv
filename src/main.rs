@@ -45,7 +45,6 @@ fn decode_to_ips(ips: &[IpAddr], use_ipv6: bool, use_utf16le: bool) {
                 IpAddr::V4(_) => None,
             })
             .collect();
-        println!("{:?}", addresses);
         if use_utf16le {
             ipv6_list_to_utf16le(&addresses)
         } else {
