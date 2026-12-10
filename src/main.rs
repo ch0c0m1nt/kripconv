@@ -43,7 +43,6 @@ fn decode_to_ips(ips: &[IpAddr], use_ipv6: bool) {
                 IpAddr::V4(_) => None,
             })
             .collect();
-        println!("{:?}", addresses);
         ipv6_list_to_cp949(&addresses)
     } else {
         let addresses: Vec<_> = ips
