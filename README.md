@@ -59,16 +59,38 @@ cargo run -- --file message.txt
   encoded IP addresses. Readers can decode them when they are ready to check
   their answers.
 - To prevent spoilers, encode a reveal instead of posting it in plain text.
-  For example, `"걸음이 불편한 사람이 범인이다."` becomes an IP code:
+  The same idea can be shared in different languages:
+
+#### English (UTF-16LE)
 
 ```sh
-cargo run -- --unicode --space "걸음이 불편한 사람이 범인이다."
+cargo run -- --unicode --space "The person with a limp is the culprit."
 ```
 
-For example, the IPv6 output is:
+```text
+5400:6800:6500:2000:7000:6500:7200:7300 6f00:6e00:2000:7700:6900:7400:6800:2000 6100:2000:6c00:6900:6d00:7000:2000:6900 7300:2000:7400:6800:6500:2000:6300:7500 6c00:7000:7200:6900:7400:2e00::
+```
+
+#### Korean (EUC-KR)
+
+Korean text can use the default EUC-KR encoding; no Unicode switch is needed.
+
+```sh
+cargo run -- --space "걸음이 불편한 사람이 범인이다."
+```
 
 ```text
-78ac:4cc7:74c7:2000:88bd:b8d3:5cd5:2000 acc0:8cb7:74c7:2000:94bc:78c7:74c7:e4b2 2e00::
+b0c9:c0bd:c0cc:20ba:d2c6:edc7:d120:bbe7 b6f7:c0cc:20b9:fcc0:cec0:ccb4:d92e:0
+```
+
+#### Japanese (UTF-16LE)
+
+```sh
+cargo run -- --unicode --space "足を引きずる人物が犯人だ。"
+```
+
+```text
+b38d:9230:155f:4d30:5a30:8b30:ba4e:6972 4c30:af72:ba4e:6030:230::
 ```
 
 ## Encoding details and limitations
