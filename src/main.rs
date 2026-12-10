@@ -19,8 +19,7 @@ Options:
   -d, --decode       Decode IP addresses to text
   -4, --ipv4, v4     Encode or decode using IPv4
   -6, --ipv6, v6     Encode or decode using IPv6 (default)
-  -s, --sep,
-      --separator    Separate encoded IP addresses with spaces (default: newline)
+  -s, --sp, --space  Separate encoded IP addresses with spaces (default: newline)
   -f, --file <PATH>  Read text or IP addresses from a file
   -h, --help         Print this help message
 
@@ -92,7 +91,7 @@ fn main() {
             "-d" | "--decode" => is_decode = true,
             "v4" | "-4" | "--ipv4" => use_ipv6 = false,
             "v6" | "-6" | "--ipv6" => use_ipv6 = true,
-            "-s" | "--sep" | "--separator" => space_separator = true,
+            "-s" | "--sp" | "--space" => space_separator = true,
             "-f" | "--file" => {
                 i += 1;
                 if i >= args.len() {

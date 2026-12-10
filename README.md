@@ -27,11 +27,11 @@ The following format options are supported:
 - `v4`, `-4`, `--ipv4`: use IPv4
 - `v6`, `-6`, `--ipv6`: use IPv6 (the default)
 
-Encoded addresses are printed one per line by default. Use `-s`, `--sep`, or
-`--separator` to print them on one space-separated line:
+Encoded addresses are printed one per line by default. Use `-s`, `--sp`, or
+`--space` to print them on one space-separated line:
 
 ```sh
-cargo run -- --ipv4 --separator "테스트"
+cargo run -- --ipv4 --space "테스트"
 ```
 
 Decode a whitespace-separated list of addresses with `-d` or `--decode`:
