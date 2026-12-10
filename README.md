@@ -1,9 +1,13 @@
 # kripconv
 
+[English](README.md) | [한국어](README.ko.md) | [日本語](README.ja.md)
+
 `kripconv` encodes text as EUC-KR by default, or UTF-16LE in Unicode mode, and
 packs the encoded bytes into IPv4 or IPv6 addresses. It can also decode
 addresses back into text. The addresses are used as a byte container; this
 tool does not send network traffic.
+
+Try the [web example](https://ch0c0m1nt.github.io/kripconv-web/).
 
 ## Requirements
 
