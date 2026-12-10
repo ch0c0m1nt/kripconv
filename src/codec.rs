@@ -1,8 +1,8 @@
 //! Convert text to and from IP address octets.
 //!
-//! Text is encoded with `encoding_rs`'s EUC-KR encoding. Encoded bytes are
-//! packed into fixed-width IPv4 or IPv6 addresses, and addresses are decoded
-//! by concatenating their octets in the order supplied.
+//! Text can be encoded as EUC-KR or UTF-16LE and packed into fixed-width IPv4
+//! or IPv6 addresses. Addresses are decoded by concatenating their octets in
+//! the order supplied.
 
 use std::net::{Ipv4Addr, Ipv6Addr};
 
@@ -158,6 +158,78 @@ pub fn ipv4_list_to_cp949(ipv4_list: &[Ipv4Addr]) -> String {
     decoded_cow.into_owned()
 }
 
+fn utf16le_units(text: &str) -> Vec<Vec<u8>> {
+    text.encode_utf16()
+        .map(|unit| unit.to_le_bytes().to_vec())
+        .collect()
+}
+
+fn pack_utf16le_atoms<const WIDTH: usize>(
+    atoms: &[Vec<u8>],
+) -> Result<Vec<[u8; WIDTH]>, &'static str> {
+    let mut chunks = Vec::new();
+    let mut idx = 0;
+
+    while idx < atoms.len() {
+        if chunks.len() == 256 {
+            return Err("Too long");
+        }
+
+        let mut payload = [0; WIDTH];
+        let mut offset = 0;
+        while idx < atoms.len() && offset + atoms[idx].len() <= WIDTH {
+            payload[offset..offset + atoms[idx].len()].copy_from_slice(&atoms[idx]);
+            offset += atoms[idx].len();
+            idx += 1;
+        }
+        chunks.push(payload);
+    }
+
+    Ok(chunks)
+}
+
+/// Encodes text as UTF-16LE and packs it into IPv6 addresses.
+///
+/// UTF-16 code units remain byte-aligned. Surrogate pairs may span adjacent
+/// addresses and are reassembled during decoding.
+pub fn utf16le_to_ipv6_list(text: &str) -> Result<Vec<Ipv6Addr>, &'static str> {
+    pack_utf16le_atoms::<16>(&utf16le_units(text))
+        .map(|chunks| chunks.into_iter().map(Ipv6Addr::from).collect())
+}
+
+/// Encodes text as UTF-16LE and packs it into IPv4 addresses.
+///
+/// UTF-16 code units remain byte-aligned. Surrogate pairs may span adjacent
+/// addresses and are reassembled during decoding.
+pub fn utf16le_to_ipv4_list(text: &str) -> Result<Vec<Ipv4Addr>, &'static str> {
+    pack_utf16le_atoms::<4>(&utf16le_units(text))
+        .map(|chunks| chunks.into_iter().map(Ipv4Addr::from).collect())
+}
+
+fn decode_utf16le_bytes(mut bytes: Vec<u8>) -> String {
+    while bytes.len() >= 2 && bytes[bytes.len() - 2..] == [0, 0] {
+        bytes.truncate(bytes.len() - 2);
+    }
+
+    let units: Vec<u16> = bytes
+        .chunks_exact(2)
+        .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
+        .collect();
+    String::from_utf16_lossy(&units)
+}
+
+/// Decodes IPv6 addresses as UTF-16LE text, removing trailing zero padding.
+pub fn ipv6_list_to_utf16le(ipv6_list: &[Ipv6Addr]) -> String {
+    let bytes = ipv6_list.iter().flat_map(|addr| addr.octets()).collect();
+    decode_utf16le_bytes(bytes)
+}
+
+/// Decodes IPv4 addresses as UTF-16LE text, removing trailing zero padding.
+pub fn ipv4_list_to_utf16le(ipv4_list: &[Ipv4Addr]) -> String {
+    let bytes = ipv4_list.iter().flat_map(|addr| addr.octets()).collect();
+    decode_utf16le_bytes(bytes)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -188,5 +260,19 @@ mod tests {
             65, 66, 67, 68, 69, 70, 71, 72, 0, 0, 0, 0, 0, 0, 0, 0,
         ])];
         assert_eq!(ipv6_list_to_cp949(&addresses), "ABCDEFGH");
+    }
+
+    #[test]
+    fn utf16le_ipv4_round_trip_preserves_ascii_and_surrogate_pairs() {
+        let text = "A🌍B!";
+        let addresses = utf16le_to_ipv4_list(text).unwrap();
+        assert_eq!(ipv4_list_to_utf16le(&addresses), text);
+    }
+
+    #[test]
+    fn utf16le_ipv6_round_trip_removes_padding() {
+        let text = "Hello, 世界";
+        let addresses = utf16le_to_ipv6_list(text).unwrap();
+        assert_eq!(ipv6_list_to_utf16le(&addresses), text);
     }
 }
