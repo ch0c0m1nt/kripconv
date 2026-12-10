@@ -19,6 +19,8 @@ Options:
   -d, --decode       Decode IP addresses to text
   -4, --ipv4, v4     Encode or decode using IPv4
   -6, --ipv6, v6     Encode or decode using IPv6 (default)
+  -u, --global,
+      --unicode      Encode or decode using UTF-16LE (default: EUC-KR)
   -s, --sp, --space  Separate encoded IP addresses with spaces (default: newline)
   -f, --file <PATH>  Read text or IP addresses from a file
   -h, --help         Print this help message
@@ -33,7 +35,7 @@ fn print_usage() {
     println!("{USAGE}");
 }
 
-fn decode_to_ips(ips: &[IpAddr], use_ipv6: bool) {
+fn decode_to_ips(ips: &[IpAddr], use_ipv6: bool, use_utf16le: bool) {
     let restored = if use_ipv6 {
         
         let addresses: Vec<_> = ips
@@ -44,7 +46,11 @@ fn decode_to_ips(ips: &[IpAddr], use_ipv6: bool) {
             })
             .collect();
         println!("{:?}", addresses);
-        ipv6_list_to_cp949(&addresses)
+        if use_utf16le {
+            ipv6_list_to_utf16le(&addresses)
+        } else {
+            ipv6_list_to_cp949(&addresses)
+        }
     } else {
         let addresses: Vec<_> = ips
             .iter()
@@ -53,17 +59,33 @@ fn decode_to_ips(ips: &[IpAddr], use_ipv6: bool) {
                 IpAddr::V6(_) => None,
             })
             .collect();
-        ipv4_list_to_cp949(&addresses)
+        if use_utf16le {
+            ipv4_list_to_utf16le(&addresses)
+        } else {
+            ipv4_list_to_cp949(&addresses)
+        }
     };
     println!("{}", restored);
 }
 
 /// Encodes text using the selected IP address format.
-fn encode_to_ips(text: &str, use_ipv6: bool) -> Result<Vec<IpAddr>, &'static str> {
+fn encode_to_ips(
+    text: &str,
+    use_ipv6: bool,
+    use_utf16le: bool,
+) -> Result<Vec<IpAddr>, &'static str> {
     if use_ipv6 {
-        cp949_to_ipv6_list(text).map(|ips| ips.into_iter().map(IpAddr::V6).collect())
+        if use_utf16le {
+            utf16le_to_ipv6_list(text).map(|ips| ips.into_iter().map(IpAddr::V6).collect())
+        } else {
+            cp949_to_ipv6_list(text).map(|ips| ips.into_iter().map(IpAddr::V6).collect())
+        }
     } else {
-        cp949_to_ipv4_list(text).map(|ips| ips.into_iter().map(IpAddr::V4).collect())
+        if use_utf16le {
+            utf16le_to_ipv4_list(text).map(|ips| ips.into_iter().map(IpAddr::V4).collect())
+        } else {
+            cp949_to_ipv4_list(text).map(|ips| ips.into_iter().map(IpAddr::V4).collect())
+        }
     }
 }
 
@@ -77,6 +99,7 @@ fn main() {
 
     let mut is_decode = false;
     let mut use_ipv6 = true;
+    let mut use_utf16le = false;
     let mut space_separator = false;
     let mut file_path: Option<String> = None;
     let mut text_args: Vec<String> = Vec::new();
@@ -91,6 +114,7 @@ fn main() {
             "-d" | "--decode" => is_decode = true,
             "v4" | "-4" | "--ipv4" => use_ipv6 = false,
             "v6" | "-6" | "--ipv6" => use_ipv6 = true,
+            "-u" | "--global" | "--unicode" => use_utf16le = true,
             "-s" | "--sp" | "--space" => space_separator = true,
             "-f" | "--file" => {
                 i += 1;
@@ -124,14 +148,14 @@ fn main() {
     if is_decode {
         let ips: Result<Vec<IpAddr>, _> = content.split_whitespace().map(str::parse).collect();
         match ips {
-            Ok(ips) => decode_to_ips(&ips, use_ipv6),
+            Ok(ips) => decode_to_ips(&ips, use_ipv6, use_utf16le),
             Err(err) => {
                 eprintln!("Invalid IP address: {}", err);
                 process::exit(1);
             },
         }
     } else {
-        match encode_to_ips(&content, use_ipv6) {
+        match encode_to_ips(&content, use_ipv6, use_utf16le) {
             Ok(ips) => {
                 let separator = if space_separator { " " } else { "\n" };
                 let output = ips

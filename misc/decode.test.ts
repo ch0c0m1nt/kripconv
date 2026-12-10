@@ -13,6 +13,16 @@ test("decodes IPv6 addresses", () => {
   assert.equal(decodeAddresses("c5d7:bdba:c6ae::"), "테스트");
 });
 
+test("decodes UTF-16LE and removes padding without losing ASCII high bytes", () => {
+  assert.equal(
+    decodeAddresses(
+      ["65.0.60.216", "13.223.66.0", "33.0.0.0"],
+      "utf-16le",
+    ),
+    "A🌍B!",
+  );
+});
+
 test("rejects mixed IP versions", () => {
   assert.throws(() => decodeAddresses(["127.0.0.1", "::1"]), /single IP version/);
 });

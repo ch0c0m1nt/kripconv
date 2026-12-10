@@ -68,11 +68,14 @@ function parseIPv6(address: string): number[] {
 }
 
 /**
- * Decodes whitespace-separated IPv4 or IPv6 addresses into EUC-KR text.
+ * Decodes whitespace-separated IPv4 or IPv6 addresses into text.
  *
- * Trailing zero octets are treated as padding, matching the Rust decoder.
+ * Trailing zero octets (or zero UTF-16 code units) are treated as padding.
  */
-export function decodeAddresses(input: string | readonly string[]): string {
+export function decodeAddresses(
+  input: string | readonly string[],
+  encoding: "euc-kr" | "utf-16le" = "euc-kr",
+): string {
   const addresses =
     typeof input === "string"
       ? input.trim().split(/\s+/).filter(Boolean)
@@ -91,9 +94,19 @@ export function decodeAddresses(input: string | readonly string[]): string {
     bytes.push(...(isIPv6 ? parseIPv6(address) : parseIPv4(address)));
   }
 
-  while (bytes[bytes.length - 1] === 0) {
-    bytes.pop();
+  if (encoding === "utf-16le") {
+    while (
+      bytes.length >= 2 &&
+      bytes[bytes.length - 2] === 0 &&
+      bytes[bytes.length - 1] === 0
+    ) {
+      bytes.length -= 2;
+    }
+  } else {
+    while (bytes[bytes.length - 1] === 0) {
+      bytes.pop();
+    }
   }
 
-  return new TextDecoder("euc-kr").decode(new Uint8Array(bytes));
+  return new TextDecoder(encoding).decode(new Uint8Array(bytes));
 }

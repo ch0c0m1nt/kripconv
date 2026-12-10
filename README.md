@@ -57,8 +57,11 @@ cargo run -- --file message.txt
 
 - Text is encoded using `encoding_rs`'s EUC-KR encoding. Characters that
   cannot be represented are replaced by the encoding implementation.
-- Encoded bytes are packed in order into address octets. Two-byte characters
-  are kept within one address.
+- Use `-u`, `--global`, or `--unicode` to encode and decode as UTF-16LE
+  instead. UTF-16LE data is emitted without a byte-order mark.
+- Encoded bytes are packed in order into address octets. EUC-KR two-byte
+  sequences and UTF-16 code units are not split across address boundaries;
+  UTF-16 surrogate pairs may span adjacent addresses.
 - Addresses must be decoded in the same order in which they were encoded.
   The decoder concatenates every octet and does not infer or restore a
   sequence number.
@@ -69,15 +72,18 @@ This is a simple text-to-bytes demonstration, not an IP networking protocol.
 
 ## JavaScript self-check
 
-`misc/decode.ts` exports `decodeAddresses(input)` for TypeScript projects such
-as React and Angular. It accepts a whitespace-separated string or an array of
-addresses, detects IPv4/IPv6 automatically, and returns the decoded EUC-KR text.
-The browser or Node.js runtime must provide `TextDecoder` with `euc-kr` support.
+`misc/decode.ts` exports `decodeAddresses(input, encoding)` for TypeScript
+projects such as React and Angular. It accepts a whitespace-separated string
+or an array of addresses, detects IPv4/IPv6 automatically, and defaults to
+EUC-KR. Pass `"utf-16le"` when the addresses were generated with the Unicode
+switch. The browser or Node.js runtime must provide `TextDecoder` with the
+requested encoding support.
 
 ```ts
 import { decodeAddresses } from "./misc/decode";
 
 const answer = decodeAddresses(addressInput);
+const unicodeAnswer = decodeAddresses(addressInput, "utf-16le");
 ```
 
 For plain JavaScript, `misc/decode.js` also supports Node.js and classic browser
@@ -88,6 +94,9 @@ Node.js:
 ```js
 const { decodeAddresses } = require("./misc/decode.js");
 console.log(decodeAddresses("197.215.189.186 198.174.0.0"));
+console.log(
+  decodeAddresses("65.0.60.216 13.223.66.0 33.0.0.0", "utf-16le"),
+);
 ```
 
 Browser:
@@ -96,5 +105,11 @@ Browser:
 <script src="./misc/decode.js"></script>
 <script>
   console.log(kripconv.decodeAddresses("197.215.189.186 198.174.0.0"));
+  console.log(
+    kripconv.decodeAddresses(
+      "65.0.60.216 13.223.66.0 33.0.0.0",
+      "utf-16le",
+    ),
+  );
 </script>
 ```

@@ -76,7 +76,12 @@
     });
   }
 
-  function decodeAddresses(input) {
+  function decodeAddresses(input, encoding) {
+    const selectedEncoding = encoding === undefined ? "euc-kr" : encoding;
+    if (selectedEncoding !== "euc-kr" && selectedEncoding !== "utf-16le") {
+      throw new TypeError("Encoding must be 'euc-kr' or 'utf-16le'");
+    }
+
     const addresses = Array.isArray(input)
       ? input
       : typeof input === "string"
@@ -99,14 +104,20 @@
       bytes.push(...(isIPv6 ? parseIPv6(address) : parseIPv4(address)));
     }
 
-    while (bytes.at(-1) === 0) {
-      bytes.pop();
+    if (selectedEncoding === "utf-16le") {
+      while (bytes.length >= 2 && bytes.at(-1) === 0 && bytes.at(-2) === 0) {
+        bytes.length -= 2;
+      }
+    } else {
+      while (bytes.at(-1) === 0) {
+        bytes.pop();
+      }
     }
 
     if (typeof TextDecoder === "undefined") {
       throw new Error("This environment does not provide TextDecoder");
     }
-    return new TextDecoder("euc-kr").decode(new Uint8Array(bytes));
+    return new TextDecoder(selectedEncoding).decode(new Uint8Array(bytes));
   }
 
   return { decodeAddresses };
