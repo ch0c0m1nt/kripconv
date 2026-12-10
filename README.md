@@ -1,8 +1,9 @@
 # kripconv
 
-`kripconv` encodes text as EUC-KR bytes and packs those bytes into IPv4 or IPv6
-addresses. It can also decode address lists back into text. The addresses are
-used as a byte container; this tool does not send network traffic.
+`kripconv` encodes text as EUC-KR by default, or UTF-16LE in Unicode mode, and
+packs the encoded bytes into IPv4 or IPv6 addresses. It can also decode
+addresses back into text. The addresses are used as a byte container; this
+tool does not send network traffic.
 
 ## Requirements
 
@@ -97,10 +98,13 @@ b38d:9230:155f:4d30:5a30:8b30:ba4e:6972 4c30:af72:ba4e:6030:230::
 
 ## Encoding details and limitations
 
-- Text is encoded using `encoding_rs`'s EUC-KR encoding. Characters that
-  cannot be represented are replaced by the encoding implementation.
+- By default, text is encoded using `encoding_rs`'s EUC-KR encoding.
+  Characters that cannot be represented are replaced by the encoding
+  implementation.
 - Use `-u`, `--global`, or `--unicode` to encode and decode as UTF-16LE
-  instead. UTF-16LE data is emitted without a byte-order mark.
+  instead. UTF-16LE supports text in English, Korean, Japanese, and other
+  languages without EUC-KR's character limitations. UTF-16LE data is emitted
+  without a byte-order mark.
 - Encoded bytes are packed in order into address octets. EUC-KR two-byte
   sequences and UTF-16 code units are not split across address boundaries;
   UTF-16 surrogate pairs may span adjacent addresses.
