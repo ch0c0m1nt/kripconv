@@ -62,13 +62,13 @@ cargo run -- --file message.txt
   For example, `"The gardener is the culprit"` becomes an IP code:
 
 ```sh
-cargo run -- --space "The gardener is the culprit"
+cargo run -- --unicode --space "The gardener is the culprit"
 ```
 
 For example, the IPv6 output is:
 
 ```text
-5468:6520:6761:7264:656e:6572:2069:7320 7468:6520:6375:6c70:7269:7400::
+5400:6800:6500:2000:6700:6100:7200:6400 6500:6e00:6500:7200:2000:6900:7300:2000 7400:6800:6500:2000:6300:7500:6c00:7000 7200:6900:7400::
 ```
 
 ## Encoding details and limitations
