@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { decodeAddresses } from "./decode.ts";
+
+test("decodes IPv4 address arrays and removes padding", () => {
+  assert.equal(
+    decodeAddresses(["197.215.189.186", "198.174.0.0"]),
+    "테스트",
+  );
+});
+
+test("decodes IPv6 addresses", () => {
+  assert.equal(decodeAddresses("c5d7:bdba:c6ae::"), "테스트");
+});
+
+test("rejects mixed IP versions", () => {
+  assert.throws(() => decodeAddresses(["127.0.0.1", "::1"]), /single IP version/);
+});

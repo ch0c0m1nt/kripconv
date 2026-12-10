@@ -1,0 +1,99 @@
+function parseIPv4(address: string): number[] {
+  const parts = address.split(".");
+  if (parts.length !== 4) {
+    throw new Error(`Invalid IPv4 address: ${address}`);
+  }
+
+  return parts.map((part) => {
+    if (!/^\d{1,3}$/.test(part)) {
+      throw new Error(`Invalid IPv4 address: ${address}`);
+    }
+    const octet = Number(part);
+    if (octet > 255) {
+      throw new Error(`Invalid IPv4 address: ${address}`);
+    }
+    return octet;
+  });
+}
+
+function parseIPv6(address: string): number[] {
+  let normalized = address.toLowerCase();
+  const embeddedIPv4 = normalized.match(/(?:^|:)(\d+\.\d+\.\d+\.\d+)$/);
+  if (embeddedIPv4) {
+    const octets = parseIPv4(embeddedIPv4[1]);
+    const groups = [
+      ((octets[0] << 8) | octets[1]).toString(16),
+      ((octets[2] << 8) | octets[3]).toString(16),
+    ];
+    normalized =
+      normalized.slice(0, -embeddedIPv4[1].length) + groups.join(":");
+  } else if (normalized.includes(".")) {
+    throw new Error(`Invalid IPv6 address: ${address}`);
+  }
+
+  const compression = normalized.indexOf("::");
+  if (compression !== -1 && compression !== normalized.lastIndexOf("::")) {
+    throw new Error(`Invalid IPv6 address: ${address}`);
+  }
+
+  let groups: string[];
+  if (compression === -1) {
+    groups = normalized.split(":");
+    if (groups.length !== 8) {
+      throw new Error(`Invalid IPv6 address: ${address}`);
+    }
+  } else {
+    const left = normalized.slice(0, compression);
+    const right = normalized.slice(compression + 2);
+    const leftGroups = left ? left.split(":") : [];
+    const rightGroups = right ? right.split(":") : [];
+    const missing = 8 - leftGroups.length - rightGroups.length;
+    if (missing < 1) {
+      throw new Error(`Invalid IPv6 address: ${address}`);
+    }
+    groups = leftGroups.concat(Array(missing).fill("0"), rightGroups);
+  }
+
+  if (
+    groups.length !== 8 ||
+    groups.some((group) => !/^[\da-f]{1,4}$/.test(group))
+  ) {
+    throw new Error(`Invalid IPv6 address: ${address}`);
+  }
+
+  return groups.flatMap((group) => {
+    const value = Number.parseInt(group, 16);
+    return [value >> 8, value & 0xff];
+  });
+}
+
+/**
+ * Decodes whitespace-separated IPv4 or IPv6 addresses into EUC-KR text.
+ *
+ * Trailing zero octets are treated as padding, matching the Rust decoder.
+ */
+export function decodeAddresses(input: string | readonly string[]): string {
+  const addresses =
+    typeof input === "string"
+      ? input.trim().split(/\s+/).filter(Boolean)
+      : [...input];
+
+  if (addresses.length === 0) {
+    throw new TypeError("Expected a non-empty string or array of IP addresses");
+  }
+
+  const isIPv6 = addresses[0].includes(":");
+  const bytes: number[] = [];
+  for (const address of addresses) {
+    if (address.includes(":") !== isIPv6) {
+      throw new Error("Provide addresses of a single IP version");
+    }
+    bytes.push(...(isIPv6 ? parseIPv6(address) : parseIPv4(address)));
+  }
+
+  while (bytes[bytes.length - 1] === 0) {
+    bytes.pop();
+  }
+
+  return new TextDecoder("euc-kr").decode(new Uint8Array(bytes));
+}
