@@ -53,6 +53,24 @@ command-line arguments or read from a file:
 cargo run -- --file message.txt
 ```
 
+### Self-check quizzes and spoiler prevention
+
+- For self-check quizzes, publish the answer and its explanation together as
+  encoded IP addresses. Readers can decode them when they are ready to check
+  their answers.
+- To prevent spoilers, encode a reveal instead of posting it in plain text.
+  For example, `"The gardener is the culprit"` becomes an IP code:
+
+```sh
+cargo run -- --space "The gardener is the culprit"
+```
+
+For example, the IPv6 output is:
+
+```text
+5468:6520:6761:7264:656e:6572:2069:7320 7468:6520:6375:6c70:7269:7400::
+```
+
 ## Encoding details and limitations
 
 - Text is encoded using `encoding_rs`'s EUC-KR encoding. Characters that
